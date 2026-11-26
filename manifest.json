@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "CatchaWav",
+  "version": "1.0.0",
+  "description": "A browser extension for capturing tab audio and saving to disk",
+  "icons": {
+    "16": "images/icon-16.png",
+    "48": "images/icon-48.png"
+  }
+}
