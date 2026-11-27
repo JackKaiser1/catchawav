@@ -1,0 +1,1 @@
+cp manifest.json popup.html style.css dist && cp images dist -r

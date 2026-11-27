@@ -1,0 +1,5 @@
+{
+    "scripts": {
+        "dev": "tsc && sh copy-files.sh"
+    }
+}
