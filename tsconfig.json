@@ -13,5 +13,6 @@
     "outDir": "dist/js",
     "lib": ["es2022", "dom", "dom.iterable"],
     "module": "esnext",
+    "types": ["chrome-types"]
   }
 }

@@ -1,5 +1,8 @@
 {
     "scripts": {
         "dev": "tsc && sh copy-files.sh"
+    },
+    "devDependencies": {
+        "chrome-types": "^0.1.463"
     }
 }
