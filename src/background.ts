@@ -1,6 +1,6 @@
 import { greyBadge } from "./constants.js";
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onExtensionLoaded.addListener(() => {
     chrome.action.setBadgeText({
         text: " "
     })
