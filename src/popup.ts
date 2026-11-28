@@ -1,7 +1,20 @@
-import { redBadge, greyBadge } from "./constants.js";
+import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
-const stopButton = document.querySelector<HTMLButtonElement>("#stop");
+
+function changeButtonText(button: HTMLButtonElement) {
+    if (!button) {
+        return
+    }
+
+    let buttonText = button.textContent;
+
+    if (buttonText === recordButtonText) {
+        button.textContent = stopButtonText;
+    } else if (buttonText === stopButtonText) {
+        button.textContent = recordButtonText;
+    } 
+}
 
 async function changeBadgeColor() {
     const currentColor = await chrome.action.getBadgeBackgroundColor({});
@@ -32,7 +45,6 @@ function recordAudio() {
 
         recorder.start();
 
-        changeBadgeColor();
     });
 }
 
@@ -41,10 +53,18 @@ function stopRecording() {
 }
 
 if (recordButton) {
-    recordButton.addEventListener("click", recordAudio);
+    recordButton.addEventListener("click", () => {
+        switch (recordButton.textContent) {
+            case recordButtonText:
+                recordAudio();
+                break;
+            case stopButtonText:
+                stopRecording();
+                break;
+        }
+        changeBadgeColor();
+        changeButtonText(recordButton);
+    });
 }
 
-if (stopButton) {
-    stopButton.addEventListener("click", stopRecording);
-}
 
