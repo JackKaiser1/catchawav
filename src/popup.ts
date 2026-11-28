@@ -1,13 +1,10 @@
 import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
+let recorder: MediaRecorder;
 
 function changeButtonText(button: HTMLButtonElement) {
-    if (!button) {
-        return
-    }
-
-    let buttonText = button.textContent;
+    const buttonText = button.textContent;
 
     if (buttonText === recordButtonText) {
         button.textContent = stopButtonText;
@@ -27,14 +24,16 @@ async function changeBadgeColor() {
     });
 }
 
-let recorder: MediaRecorder;
-
 function recordAudio() {
     chrome.tabCapture.capture({audio: true}, (stream: LocalMediaStream) => {
         if (!(stream instanceof MediaStream)) {
             console.log("No stream found");
             return
         }
+
+        const output = new AudioContext();
+        const source = output.createMediaStreamSource(stream);
+        source.connect(output.destination);
 
         recorder = new MediaRecorder(stream);
 
@@ -44,7 +43,6 @@ function recordAudio() {
         });
 
         recorder.start();
-
     });
 }
 
