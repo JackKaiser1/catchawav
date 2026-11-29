@@ -1,18 +1,54 @@
 * {
     margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: rgb(245, 245, 245);
+    border: none;
 }
 
 h1 {
     padding: 0px 10px 0px 10px;
+    color: rgb(22, 22, 22);
 }
 
 button {
-    width: 60%;
+    width: 100px;
+    padding: 5px;
+
+    background-color: rgb(245, 245, 245);
+
+    border-radius: 3px;
+    border-style: solid;
+    border-width: 0.01px;
+    border-color: rgb(171, 171, 171);
+    color: rgb(109, 109, 109);
+
+    transition: border-color 0.15s, color 0.15s;
+
+}
+
+button:hover {
+    border-color: rgb(84, 84, 84);
+    color: rgb(71, 71, 71);
 }
 
 .button-container {
-    padding-top: 1rem;
+    padding: 0.5rem;
+    gap: 5px;
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-direction: row;
+    justify-content: center;
+}
+
+#record:hover {
+    border-color: rgb(167, 57, 57);
+    border-width: 0.5px;
+}
+
+#play:hover {
+    border-color: rgb(33, 137, 17);
+    border-width: 1px;
 }
