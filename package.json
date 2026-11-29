@@ -3,6 +3,7 @@
         "dev": "tsc && sh copy-files.sh"
     },
     "devDependencies": {
-        "chrome-types": "^0.1.463"
+        "chrome-types": "^0.1.463",
+        "tsx": "^4.23.15"
     }
 }

@@ -1,4 +1,5 @@
 import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
+import { decode, quantizeSample } from "./audio-converter.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
 let recorder: MediaRecorder;
@@ -38,6 +39,17 @@ function recordAudio() {
         recorder = new MediaRecorder(stream);
 
         recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
+            const audio = await decode(event.data, new AudioContext);
+            const sample = audio.getChannelData(0)[0];
+
+            if (sample !== undefined) {                
+                const quantizedAudio = quantizeSample(sample);    
+
+                console.log(`Decoded: ${sample}`);
+                console.log(`Quantized: ${quantizedAudio}`);
+            }
+            
+
             await browser.storage.local.set({audio: event.data })
             console.log(event.data)
         });
