@@ -1,5 +1,5 @@
 import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
-import { decode, quantizeSample } from "./audio-converter.js";
+import { decode, encodePcm16Payload, quantizeSample } from "./audio-converter.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
 let recorder: MediaRecorder;
@@ -40,6 +40,10 @@ function recordAudio() {
 
         recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
             const audio = await decode(event.data, new AudioContext);
+
+            const encodedPayload = encodePcm16Payload(audio);
+
+            console.log(`${encodedPayload.byteLength === audio.length * audio.numberOfChannels * 2}`);
             const sample = audio.getChannelData(0)[0];
 
             if (sample !== undefined) {                

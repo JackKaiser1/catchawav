@@ -12,7 +12,7 @@ async function decodeRecording(
 export async function decode(
     blob: Blob,
     context: AudioContext,
-) {
+): Promise<AudioBuffer> {
     const recordingBytes = await readBytes(blob);
     const decodedRecording = await decodeRecording(context, recordingBytes);
 
@@ -99,4 +99,41 @@ function interleaveChannels(channels: Float32Array[]): Float32Array {
 const arr1 = new Float32Array([0.25]);
 const arr2 = new Float32Array([-0.5]);
 
-console.log(interleaveChannels([arr1, arr2]));
+// console.log(interleaveChannels([arr1, arr2]));
+
+
+
+
+export function encodePcm16Payload(audio: AudioBuffer): ArrayBuffer {
+    let channelData = audio.numberOfChannels === 2 
+        ? [audio.getChannelData(0), audio.getChannelData(1)] 
+        : [audio.getChannelData(0)];
+
+    const channelsPlaybackOrder = interleaveChannels(channelData);
+    const payload = new ArrayBuffer(audio.length * audio.numberOfChannels * 2);
+    const view = new DataView(payload);
+
+    let i = 0;
+    for (let sample of channelsPlaybackOrder) {
+        sample = quantizeSample(sample);
+
+        writePcm16(view, i, sample)
+
+        i += 2;
+    }       
+
+    return view.buffer;
+}
+
+const clip = new AudioBuffer({
+    numberOfChannels: 1,
+    length: 2,
+    sampleRate: 48000,
+});
+
+clip.getChannelData(0).set([0.5, -1]); // left channel
+// clip.getChannelData(1).set([-1, 1]);  // right channel
+
+const arraybuf = encodePcm16Payload(clip)
+
+// console.log(Array.from(new Uint8Array(arraybuf)));
