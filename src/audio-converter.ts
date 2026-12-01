@@ -125,15 +125,91 @@ export function encodePcm16Payload(audio: AudioBuffer): ArrayBuffer {
     return view.buffer;
 }
 
-const clip = new AudioBuffer({
+const stereoClip = new AudioBuffer({
+    numberOfChannels: 2,
+    length: 2,
+    sampleRate: 48_000,
+});
+stereoClip.getChannelData(0).set([0.5, 0]); // Left
+stereoClip.getChannelData(1).set([-1, 1]);  // Right
+
+const monoClip = new AudioBuffer({
     numberOfChannels: 1,
     length: 2,
-    sampleRate: 48000,
+    sampleRate: 48_000,
 });
+monoClip.getChannelData(0).set([0.5, -1]);
 
-clip.getChannelData(0).set([0.5, -1]); // left channel
-// clip.getChannelData(1).set([-1, 1]);  // right channel
-
-const arraybuf = encodePcm16Payload(clip)
+// const arraybuf = encodePcm16Payload(clip)
 
 // console.log(Array.from(new Uint8Array(arraybuf)));
+
+function assembleWav(audio: AudioBuffer): Blob {
+    const payload = encodePcm16Payload(audio);
+
+    const header = new ArrayBuffer(44);
+    const view = new DataView(header);
+
+    const containerIdentifier = ["R", "I", "F", "F"]; 
+    let offset = 0;
+    for (const char of containerIdentifier) {
+        view.setUint8(offset, char.charCodeAt(0));
+
+        offset++;
+    }
+
+    view.setUint32(4, 36 + payload.byteLength, true);
+
+    const format = ["W", "A", "V", "E"];
+    offset = 8;
+    for (const char of format) {
+        view.setUint8(offset, char.charCodeAt(0));
+
+        offset++;
+    }
+
+    const chunkIdentifier = ["f", "m", "t", " "];
+    offset = 12;
+    for (const char of chunkIdentifier) {
+        view.setUint8(offset, char.charCodeAt(0));
+
+        offset++;
+    }
+
+    const blockAlignment = audio.numberOfChannels * 2;
+
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, audio.numberOfChannels, true);
+    view.setUint32(24, audio.sampleRate, true);
+    view.setUint32(28, audio.sampleRate * blockAlignment, true);
+    view.setUint16(32, blockAlignment, true);
+    view.setUint16(34, 16, true);
+
+    const dataIdentifier = ["d", "a", "t", "a"];
+    offset = 36;
+    for (const char of dataIdentifier) {
+        view.setUint8(offset, char.charCodeAt(0));
+
+        offset++;
+    }
+
+    view.setUint32(40, payload.byteLength, true);
+
+    return new Blob([view.buffer, payload], {"type": "audio/wav"});
+}
+
+const blob = assembleWav(monoClip);
+const bytes = new Uint8Array(await readBytes(blob));
+// console.log({
+//     type: blob.type,
+//     size: blob.size,
+//     byteArray: Array.from(bytes)
+// });
+
+export async function convertWebmToWav(context: AudioContext, recording: Blob): Promise<Blob> {
+    const bytes = await readBytes(recording);
+    const decodedAudio = await decodeRecording(context, bytes);
+    const wavBlob = assembleWav(decodedAudio);
+    return wavBlob;
+}

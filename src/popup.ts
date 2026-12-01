@@ -1,5 +1,5 @@
 import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
-import { decode, encodePcm16Payload, quantizeSample } from "./audio-converter.js";
+import { decode, encodePcm16Payload, quantizeSample, convertWebmToWav } from "./audio-converter.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
 let recorder: MediaRecorder;
@@ -39,23 +39,24 @@ function recordAudio() {
         recorder = new MediaRecorder(stream);
 
         recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
-            const audio = await decode(event.data, new AudioContext);
+            // const audio = await decode(event.data, new AudioContext);
 
-            const encodedPayload = encodePcm16Payload(audio);
+            // const encodedPayload = encodePcm16Payload(audio);
 
-            console.log(`${encodedPayload.byteLength === audio.length * audio.numberOfChannels * 2}`);
-            const sample = audio.getChannelData(0)[0];
+            // console.log(`${encodedPayload.byteLength === audio.length * audio.numberOfChannels * 2}`);
+            // const sample = audio.getChannelData(0)[0];
 
-            if (sample !== undefined) {                
-                const quantizedAudio = quantizeSample(sample);    
+            // if (sample !== undefined) {                
+            //     const quantizedAudio = quantizeSample(sample);    
 
-                console.log(`Decoded: ${sample}`);
-                console.log(`Quantized: ${quantizedAudio}`);
-            }
+            //     console.log(`Decoded: ${sample}`);
+            //     console.log(`Quantized: ${quantizedAudio}`);
+            // }
+            
             
 
-            await browser.storage.local.set({audio: event.data })
-            console.log(event.data)
+            await browser.storage.local.set({audio: event.data });
+            console.log(await convertWebmToWav(new AudioContext(), event.data));
         });
 
         recorder.start();
