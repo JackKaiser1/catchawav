@@ -25,40 +25,27 @@ export function quantizeSample(amplitude: number): number {
 
 
 function interleaveChannels(channels: Float32Array[]): Float32Array {
-    if (channels[0] === undefined && channels[1] === undefined) {
-        throw new Error("No channels found");
-
-    } else if (channels.length === 1 && channels[0] !== undefined) {
+    const channelLength = channels[0].length;
+    if (channelLength === 1) {
         return channels[0].slice();
+    } 
 
-    } else if (channels[0] !== undefined && channels[1] !== undefined) {
-        const channelLength = channels[0].length;
+    let result = new Float32Array(channelLength * 2);
+    let left = 0;
+    let right = 1;
 
-        let result = new Float32Array(channelLength * 2);
-    
-        let left = 0;
-        let right = 1;
+    for (let i = 0; i < channelLength; i++) {
+        const sampleLeft = channels[0][i];
+        const sampleRight = channels[1][i];
 
-        for (let i = 0; i < channels[0].length; i++) {
-            const sampleLeft = channels[0][i];
-            const sampleRight = channels[1][i];
+        result[left] = sampleLeft;
+        result[right] = sampleRight;
 
-            if (sampleLeft === undefined || sampleRight === undefined) {
-                throw new Error("Samples are undefined");
-            }
-
-            result[left] = sampleLeft;
-            result[right] = sampleRight;
-
-            left += 2;
-            right += 2;
-        }
-
-        return result;
-    } else {
-        
-        throw new Error();
+        left += 2;
+        right += 2;
     }
+
+    return result;
 }
 
 
