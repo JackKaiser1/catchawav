@@ -1,20 +1,26 @@
-export function quantizeSample(sample: number): number {
+export function quantizeSample(amplitude: number): number {
     const posScalePCM = 32767;
     const negScalePCM = 32768;
+    let scale = 0;
 
-    if (sample >= 0) {
-        if (sample > 1) {
-            sample = 1;
-        }
+    if (amplitude >= 0 && amplitude > 1) {
+        amplitude = 1;
 
-        return Math.round(sample * posScalePCM);
-    } else {
-        if (sample < -1) {
-            sample = -1;
-        }
+    }
+    if (amplitude >= 0) {
+        scale = posScalePCM;
 
-        return Math.round(sample * negScalePCM);
+    }
+    if (amplitude < 0 && amplitude < -1) {
+        amplitude = -1;
+
     } 
+    if (amplitude < 0) {
+        scale = negScalePCM;
+
+    }
+
+    return Math.round(amplitude * scale);
 }
 
 
@@ -77,7 +83,7 @@ export function encodePcm16Payload(audio: AudioBuffer): ArrayBuffer {
     return view.buffer;
 }
 
-
+// Mitigate magic numbers here
 function assembleWav(audio: AudioBuffer): Blob {
     const payload = encodePcm16Payload(audio);
 
