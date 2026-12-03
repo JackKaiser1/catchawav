@@ -2,6 +2,8 @@ import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constan
 import { encodePcm16Payload, quantizeSample, convertWebmToWav } from "./audio-converter.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
+const downloadButton = document.querySelector<HTMLButtonElement>("#download");
+
 let recorder: MediaRecorder;
 
 function changeButtonText(button: HTMLButtonElement) {
@@ -40,7 +42,19 @@ function recordAudio() {
 
         recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
             await browser.storage.local.set({audio: event.data });
+            const wav = await convertWebmToWav(new AudioContext(), event.data);
             console.log(await convertWebmToWav(new AudioContext(), event.data));
+            const downloadURL = URL.createObjectURL(wav);
+            console.log(downloadURL);
+
+            if (downloadButton) {
+                downloadButton.addEventListener("click", async () => {
+                    await chrome.downloads.download({
+                        url: downloadURL,
+                        saveAs: true,
+                    })
+                });
+            }
         });
 
         recorder.start();
@@ -66,4 +80,6 @@ if (recordButton) {
     });
 }
 
+if (downloadButton) {
 
+}
