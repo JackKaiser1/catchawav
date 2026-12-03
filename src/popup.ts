@@ -1,7 +1,9 @@
 import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
-import { decode, encodePcm16Payload, quantizeSample, convertWebmToWav } from "./audio-converter.js";
+import { encodePcm16Payload, quantizeSample, convertWebmToWav } from "./audio-converter.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record");
+const downloadButton = document.querySelector<HTMLButtonElement>("#download");
+
 let recorder: MediaRecorder;
 
 function changeButtonText(button: HTMLButtonElement) {
@@ -39,24 +41,20 @@ function recordAudio() {
         recorder = new MediaRecorder(stream);
 
         recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
-            // const audio = await decode(event.data, new AudioContext);
-
-            // const encodedPayload = encodePcm16Payload(audio);
-
-            // console.log(`${encodedPayload.byteLength === audio.length * audio.numberOfChannels * 2}`);
-            // const sample = audio.getChannelData(0)[0];
-
-            // if (sample !== undefined) {                
-            //     const quantizedAudio = quantizeSample(sample);    
-
-            //     console.log(`Decoded: ${sample}`);
-            //     console.log(`Quantized: ${quantizedAudio}`);
-            // }
-            
-            
-
             await browser.storage.local.set({audio: event.data });
+            const wav = await convertWebmToWav(new AudioContext(), event.data);
             console.log(await convertWebmToWav(new AudioContext(), event.data));
+            const downloadURL = URL.createObjectURL(wav);
+            console.log(downloadURL);
+
+            if (downloadButton) {
+                downloadButton.addEventListener("click", async () => {
+                    await chrome.downloads.download({
+                        url: downloadURL,
+                        saveAs: true,
+                    })
+                });
+            }
         });
 
         recorder.start();
@@ -82,4 +80,6 @@ if (recordButton) {
     });
 }
 
+if (downloadButton) {
 
+}

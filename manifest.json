@@ -17,5 +17,6 @@
   "permissions": [
     "activeTab", 
     "tabCapture",
-    "storage"]
+    "storage",
+    "downloads"]
 }
