@@ -50,9 +50,12 @@ function interleaveChannels(channels: Float32Array[]): Float32Array {
 
 
 export function encodePcm16Payload(audio: AudioBuffer): ArrayBuffer {
-    let channelData = audio.numberOfChannels === 2 
-        ? [audio.getChannelData(0), audio.getChannelData(1)] 
-        : [audio.getChannelData(0)];
+    let channelData: Float32Array[];
+    if (audio.numberOfChannels === 2) {
+        channelData = [audio.getChannelData(0), audio.getChannelData(1)] ;
+    } else {
+        channelData = [audio.getChannelData(0)];
+    }
 
     const channelsPlaybackOrder = interleaveChannels(channelData);
     const payload = new ArrayBuffer(audio.length * audio.numberOfChannels * 2);
