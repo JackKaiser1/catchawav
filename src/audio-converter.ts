@@ -73,48 +73,57 @@ export function encodePcm16Payload(audio: AudioBuffer): ArrayBuffer {
     return view.buffer;
 }
 
-// Mitigate magic numbers here
 function assembleWav(audio: AudioBuffer): Blob {
     const payload = encodePcm16Payload(audio);
 
     const header = new ArrayBuffer(44);
     const view = new DataView(header);
 
-    const containerIdentifier = ["R", "I", "F", "F"]; 
+    const riffIdentifier = ["R", "I", "F", "F"]; 
     let offset = 0;
-    for (const char of containerIdentifier) {
+    for (const char of riffIdentifier) {
         view.setUint8(offset, char.charCodeAt(0));
 
         offset++;
     }
 
-    view.setUint32(4, 36 + payload.byteLength, true);
+    const payloadSize = payload.byteLength;
+    const headerRemainingBytes = 36;
 
-    const format = ["W", "A", "V", "E"];
+    const riffSize = headerRemainingBytes + payloadSize;
+    view.setUint32(4, riffSize, true);
+
+    const waveIdentifier = ["W", "A", "V", "E"];
     offset = 8;
-    for (const char of format) {
+    for (const char of waveIdentifier) {
         view.setUint8(offset, char.charCodeAt(0));
 
         offset++;
     }
 
-    const chunkIdentifier = ["f", "m", "t", " "];
+    const formatIdentifier = ["f", "m", "t", " "];
     offset = 12;
-    for (const char of chunkIdentifier) {
+    for (const char of formatIdentifier) {
         view.setUint8(offset, char.charCodeAt(0));
 
         offset++;
     }
 
-    const blockAlignment = audio.numberOfChannels * 2;
+    const chunkSize = 16;
+    const audioFormat = 1;
+    const channelCount = audio.numberOfChannels;
+    const blockAlignment = channelCount * 2;
+    const bitsPerSample = 16;
+    const sampleRate = audio.sampleRate;
+    const byteRate = sampleRate * blockAlignment;
 
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, audio.numberOfChannels, true);
-    view.setUint32(24, audio.sampleRate, true);
-    view.setUint32(28, audio.sampleRate * blockAlignment, true);
+    view.setUint32(16, chunkSize, true);
+    view.setUint16(20, audioFormat, true);
+    view.setUint16(22, channelCount, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
     view.setUint16(32, blockAlignment, true);
-    view.setUint16(34, 16, true);
+    view.setUint16(34, bitsPerSample, true);
 
     const dataIdentifier = ["d", "a", "t", "a"];
     offset = 36;
@@ -124,7 +133,7 @@ function assembleWav(audio: AudioBuffer): Blob {
         offset++;
     }
 
-    view.setUint32(40, payload.byteLength, true);
+    view.setUint32(40, payloadSize, true);
 
     return new Blob([view.buffer, payload], {"type": "audio/wav"});
 }
