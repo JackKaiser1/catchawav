@@ -1,8 +1,19 @@
-import { redBadge, greyBadge, recordButtonText, stopButtonText } from "./constants.js";
-import { encodePcm16Payload, quantizeSample, convertWebmToWav } from "./audio-converter.js";
+import { 
+    redBadge, 
+    greyBadge, 
+    recordButtonText, 
+    stopButtonText, 
+    startRecordingCMD,
+    stopRecordingCMD 
+} from "./constants.js";
+import { 
+    encodePcm16Payload, 
+    quantizeSample, 
+    convertWebmToWav 
+} from "./audio-converter.js";
 
-const recordButton = document.querySelector<HTMLButtonElement>("#record");
-const downloadButton = document.querySelector<HTMLButtonElement>("#download");
+const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
+const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 
 let recorder: MediaRecorder;
 
@@ -65,20 +76,44 @@ function stopRecording() {
     recorder.stop();
 }
 
-if (recordButton) {
-    recordButton.addEventListener("click", () => {
-        switch (recordButton.textContent) {
-            case recordButtonText:
-                recordAudio();
-                break;
-            case stopButtonText:
-                stopRecording();
-                break;
-        }
-        changeBadgeColor();
-        changeButtonText(recordButton);
-    });
+function drawButton(isrecording: boolean) {
+    recordButton.textContent = isrecording 
+    ? stopButtonText 
+    : recordButtonText;
 }
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && changes.isRecording) {
+        drawButton(changes.isRecording.newValue);
+    }
+});
+
+async function initializePopup() {
+    const { isRecording } = await chrome.storage.local.get("isRecording");
+    drawButton(isRecording);
+}
+
+await initializePopup();
+
+recordButton.addEventListener("click", () => {
+    chrome.runtime.sendMessage({
+        recipient: "background",
+        command: recordButton.textContent === recordButtonText ? startRecordingCMD : stopRecordingCMD
+    });
+
+    changeBadgeColor();
+    changeButtonText(recordButton);
+    // switch (recordButton.textContent) {
+    //     case recordButtonText:
+    //         recordAudio();
+    //         break;
+    //     case stopButtonText:
+    //         stopRecording();
+    //         break;
+    // }
+    
+});
+
 
 if (downloadButton) {
 

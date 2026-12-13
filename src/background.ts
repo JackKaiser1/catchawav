@@ -1,4 +1,9 @@
-import { greyBadge } from "./constants.js";
+import { 
+    type RecordMessage,
+    startRecordingCMD, 
+    stopRecordingCMD,
+    greyBadge, 
+} from "./constants.js";
 
 chrome.runtime.onExtensionLoaded.addListener(() => {
     chrome.action.setBadgeText({
@@ -8,7 +13,23 @@ chrome.runtime.onExtensionLoaded.addListener(() => {
     chrome.action.setBadgeBackgroundColor({
         color: greyBadge
     });
+
+    chrome.storage.local.set({isRecording: false});
 }); 
 
+chrome.runtime.onMessage.addListener((message: RecordMessage) => {
+    if (message.command === startRecordingCMD) {
+
+        chrome.storage.local.set({isRecording: true});
+        console.log("START");
+    } 
+    if (message.command === stopRecordingCMD) {
+
+        chrome.storage.local.set({isRecording: false});
+        console.log("STOP");
+    } 
+
+    return undefined;
+});
 
 
