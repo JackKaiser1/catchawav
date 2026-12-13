@@ -83,13 +83,13 @@ function drawButton(isrecording: boolean) {
 }
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "local" && changes.isRecording) {
+    if (areaName === "session" && changes.isRecording) {
         drawButton(changes.isRecording.newValue);
     }
 });
 
 async function initializePopup() {
-    const { isRecording } = await chrome.storage.local.get("isRecording");
+    const { isRecording } = await chrome.storage.session.get("isRecording");
     drawButton(isRecording);
 }
 

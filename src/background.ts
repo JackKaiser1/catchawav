@@ -14,18 +14,18 @@ chrome.runtime.onExtensionLoaded.addListener(() => {
         color: greyBadge
     });
 
-    chrome.storage.local.set({isRecording: false});
+    chrome.storage.session.set({isRecording: false});
 }); 
 
 chrome.runtime.onMessage.addListener((message: RecordMessage) => {
     if (message.command === startRecordingCMD) {
 
-        chrome.storage.local.set({isRecording: true});
+        chrome.storage.session.set({isRecording: true});
         console.log("START");
     } 
     if (message.command === stopRecordingCMD) {
 
-        chrome.storage.local.set({isRecording: false});
+        chrome.storage.session.set({isRecording: false});
         console.log("STOP");
     } 
 
