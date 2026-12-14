@@ -18,5 +18,7 @@
     "activeTab", 
     "tabCapture",
     "storage",
-    "downloads"]
+    "downloads",
+    "offscreen"
+  ]
 }

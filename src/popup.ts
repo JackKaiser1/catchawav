@@ -4,7 +4,8 @@ import {
     recordButtonText, 
     stopButtonText, 
     startRecordingCMD,
-    stopRecordingCMD 
+    stopRecordingCMD,
+    popupMessageRecipient
 } from "./constants.js";
 import { 
     encodePcm16Payload, 
@@ -15,15 +16,15 @@ import {
 const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 
-let recorder: MediaRecorder;
+// let recorder: MediaRecorder;
 
-function changeButtonText(button: HTMLButtonElement) {
-    const buttonText = button.textContent;
+function changeButtonText() {
+    const buttonText = recordButton.textContent;
 
     if (buttonText === recordButtonText) {
-        button.textContent = stopButtonText;
+        recordButton.textContent = stopButtonText;
     } else if (buttonText === stopButtonText) {
-        button.textContent = recordButtonText;
+        recordButton.textContent = recordButtonText;
     } 
 }
 
@@ -38,43 +39,44 @@ async function changeBadgeColor() {
     });
 }
 
-function recordAudio() {
-    chrome.tabCapture.capture({audio: true}, (stream: LocalMediaStream) => {
-        if (!(stream instanceof MediaStream)) {
-            console.log("No stream found");
-            return
-        }
+// function recordAudio() {
+//     chrome.tabCapture.capture({audio: true}, (stream: LocalMediaStream) => {
+//         if (!(stream instanceof MediaStream)) {
+//             console.log("No stream found");
+//             return
+//         }
 
-        const output = new AudioContext();
-        const source = output.createMediaStreamSource(stream);
-        source.connect(output.destination);
+//         const output = new AudioContext();
+//         const source = output.createMediaStreamSource(stream);
+//         source.connect(output.destination);
 
-        recorder = new MediaRecorder(stream);
+//         recorder = new MediaRecorder(stream);
 
-        recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
-            await browser.storage.local.set({audio: event.data });
-            const wav = await convertWebmToWav(new AudioContext(), event.data);
-            console.log(await convertWebmToWav(new AudioContext(), event.data));
-            const downloadURL = URL.createObjectURL(wav);
-            console.log(downloadURL);
+//         recorder.addEventListener("dataavailable", async (event: BlobEvent) => {
+//             await browser.storage.local.set({audio: event.data });
+//             const wav = await convertWebmToWav(new AudioContext(), event.data);
+//             console.log(await convertWebmToWav(new AudioContext(), event.data));
+//             const downloadURL = URL.createObjectURL(wav);
+//             console.log(downloadURL);
 
-            if (downloadButton) {
-                downloadButton.addEventListener("click", async () => {
-                    await chrome.downloads.download({
-                        url: downloadURL,
-                        saveAs: true,
-                    })
-                });
-            }
-        });
+//             if (downloadButton) {
+//                 downloadButton.addEventListener("click", async () => {
+//                     await chrome.downloads.download({
+//                         url: downloadURL,
+//                         saveAs: true,
+//                     })
+//                 });
+//             }
+//         });
 
-        recorder.start();
-    });
-}
+//         recorder.start();
+//     });
+// }
 
-function stopRecording() {
-    recorder.stop();
-}
+// function stopRecording() {
+//     recorder.stop();
+// }
+
 
 function drawButton(isrecording: boolean) {
     recordButton.textContent = isrecording 
@@ -95,14 +97,26 @@ async function initializePopup() {
 
 await initializePopup();
 
-recordButton.addEventListener("click", () => {
-    chrome.runtime.sendMessage({
-        recipient: "background",
-        command: recordButton.textContent === recordButtonText ? startRecordingCMD : stopRecordingCMD
-    });
+recordButton.addEventListener("click", async () => {
+
+    if (recordButton.textContent === recordButtonText) {
+        chrome.runtime.sendMessage({
+            recipient: popupMessageRecipient,
+            // command: buttonText,
+            command: startRecordingCMD,
+        });
+    } else if (recordButton.textContent === stopButtonText) {
+        chrome.runtime.sendMessage({
+            recipient: popupMessageRecipient,
+            // command: buttonText,
+            command: stopRecordingCMD,
+        });
+        console.log("pop stop");
+    }
+    
 
     changeBadgeColor();
-    changeButtonText(recordButton);
+    // changeButtonText();
     // switch (recordButton.textContent) {
     //     case recordButtonText:
     //         recordAudio();
@@ -114,7 +128,17 @@ recordButton.addEventListener("click", () => {
     
 });
 
+await initializePopup();
 
-if (downloadButton) {
+downloadButton.addEventListener("click", async () => {
+    const {downloadURL} = await chrome.storage.session.get("downloadURL");
 
-}
+    if (typeof downloadURL !== "string") {
+        return
+    }
+
+    // await chrome.downloads.download({
+    //     url: downloadURL,
+    //     saveAs: true,
+    // })
+});
