@@ -23,23 +23,22 @@ chrome.runtime.onExtensionLoaded.addListener(() => {
 chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
     if (message.recipient !== "background") return;
 
-    
-
     if (message.command === startRecordingCMD) {
-        chrome.offscreen.closeDocument();
         chrome.storage.session.set({isRecording: true});
+        
+        const [offscreenDocument] = await chrome.runtime.getContexts({
+            contextTypes: ["OFFSCREEN_DOCUMENT"]
+        });
 
-        // const [offscreenDocument] = await chrome.runtime.getContexts({
-        //     contextTypes: ["OFFSCREEN_DOCUMENT"]
-        // });
+        if (offscreenDocument) {
+            chrome.offscreen.closeDocument();
+        }
 
-        // if (!offscreenDocument) {
-            await chrome.offscreen.createDocument({
-                url: "offscreen.html",
-                reasons: ["USER_MEDIA"],
-                justification: "Execute recording logic in background"
-            });
-        // }
+        await chrome.offscreen.createDocument({
+            url: "offscreen.html",
+            reasons: ["USER_MEDIA"],
+            justification: "Execute recording logic in background"
+        });
 
         const streamId = await chrome.tabCapture.getMediaStreamId();
 
@@ -48,31 +47,16 @@ chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
             command: startRecordingCMD,
             data: streamId
         });
-
-        console.log("START - background");
-    } 
-    if (message.command === stopRecordingCMD) {
-        console.log("background - stop");
+    } else if (message.command === stopRecordingCMD) {
         chrome.storage.session.set({isRecording: false});
 
         chrome.runtime.sendMessage({
             recipient: backgroundMessageRecipient,
             command: stopRecordingCMD,
-            // data: streamId
         });
-
-        console.log("STOP - background");
-    } 
-    if (message.command === downloadCMD) {
+    } else if (message.command === downloadCMD) {
         await chrome.storage.session.set({downloadURL: message.data});
         console.log(await chrome.storage.session.get("downloadURL"));
-
-        // await chrome.downloads.download({
-        //     url: message.data as string,
-        //     saveAs: true,
-        // });
-
-        // chrome.offscreen.closeDocument();
     }
 
     return undefined;
