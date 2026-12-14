@@ -26,19 +26,20 @@ chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
     
 
     if (message.command === startRecordingCMD) {
+        chrome.offscreen.closeDocument();
         chrome.storage.session.set({isRecording: true});
 
-        const [offscreenDocument] = await chrome.runtime.getContexts({
-            contextTypes: ["OFFSCREEN_DOCUMENT"]
-        });
+        // const [offscreenDocument] = await chrome.runtime.getContexts({
+        //     contextTypes: ["OFFSCREEN_DOCUMENT"]
+        // });
 
-        if (!offscreenDocument) {
+        // if (!offscreenDocument) {
             await chrome.offscreen.createDocument({
                 url: "offscreen.html",
                 reasons: ["USER_MEDIA"],
                 justification: "Execute recording logic in background"
             });
-        }
+        // }
 
         const streamId = await chrome.tabCapture.getMediaStreamId();
 
