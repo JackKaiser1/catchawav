@@ -12,4 +12,4 @@ export const stopRecordingCMD = "stop_recording";
 export const downloadCMD = "download";
 export const popupMessageRecipient = "background";
 export const backgroundMessageRecipient = "offscreen";
-export const offscreenMessageRecipient = "background"
+export const offscreenMessageRecipient = "background";

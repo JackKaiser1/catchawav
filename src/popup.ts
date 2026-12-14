@@ -133,12 +133,15 @@ await initializePopup();
 downloadButton.addEventListener("click", async () => {
     const {downloadURL} = await chrome.storage.session.get("downloadURL");
 
+    console.log(downloadURL);
     if (typeof downloadURL !== "string") {
         return
     }
 
-    // await chrome.downloads.download({
-    //     url: downloadURL,
-    //     saveAs: true,
-    // })
+    await chrome.downloads.download({
+        url: downloadURL,
+        saveAs: true,
+    });
+
+    chrome.offscreen.closeDocument();
 });

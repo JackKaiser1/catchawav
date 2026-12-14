@@ -66,12 +66,12 @@ chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
         await chrome.storage.session.set({downloadURL: message.data});
         console.log(await chrome.storage.session.get("downloadURL"));
 
-        await chrome.downloads.download({
-            url: message.data as string,
-            saveAs: true,
-        })
+        // await chrome.downloads.download({
+        //     url: message.data as string,
+        //     saveAs: true,
+        // });
 
-        chrome.offscreen.closeDocument();
+        // chrome.offscreen.closeDocument();
     }
 
     return undefined;
