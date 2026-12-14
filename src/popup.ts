@@ -15,6 +15,7 @@ import {
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
+const clearButton = document.querySelector<HTMLButtonElement>("#clear")!;
 
 // let recorder: MediaRecorder;
 
@@ -143,5 +144,9 @@ downloadButton.addEventListener("click", async () => {
         saveAs: true,
     });
 
-    chrome.offscreen.closeDocument();
+    // chrome.offscreen.closeDocument();
 });
+
+clearButton.addEventListener("click", () => {
+    chrome.offscreen.closeDocument();
+})
