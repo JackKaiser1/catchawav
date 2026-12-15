@@ -5,12 +5,29 @@ import {
     stopButtonText, 
     startRecordingCMD,
     stopRecordingCMD,
-    popupMessageRecipient
+    popupMessageRecipient,
+    playButtonText,
+    pauseButtonText
 } from "./constants.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
+
+type Results = {
+    trueResult: string,
+    falseResult: string
+}
+
+const recordButtonResult = {
+    trueResult: stopButtonText,
+    falseResult: recordButtonText
+}
+
+const playButtonResult = {
+    trueResult: pauseButtonText,
+    falseResult: playButtonText
+}
 
 async function changeBadgeColor() {
     const currentColor = await chrome.action.getBadgeBackgroundColor({});
@@ -23,24 +40,35 @@ async function changeBadgeColor() {
     });
 }
 
-function drawButton(isrecording: boolean) {
-    recordButton.textContent = isrecording 
-    ? stopButtonText 
-    : recordButtonText;
+function renderButton(button: HTMLButtonElement, state: boolean, results: Results) {
+    button.textContent = state 
+        ? results.trueResult 
+        : results.falseResult;
 }
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === "session" && changes.isRecording) {
-        drawButton(changes.isRecording.newValue);
+        const state = changes.isRecording.newValue;
+        renderButton(recordButton, state, recordButtonResult);
+    }
+
+    if (areaName === "session" && changes.isPlaying) {
+        const state = changes.isPlaying.newValue;
+        renderButton(playButton, state, playButtonResult);
     }
 });
 
 async function initializePopup() {
     const { isRecording } = await chrome.storage.session.get("isRecording");
-    drawButton(isRecording);
+    const { isPlaying } = await chrome.storage.session.get("isPlaying");
+
+    renderButton(recordButton, isRecording, recordButtonResult);
+    renderButton(playButton, isPlaying, playButtonResult);
 }
 
 await initializePopup();
+
+
 
 recordButton.addEventListener("click", async () => {
 
@@ -79,7 +107,22 @@ downloadButton.addEventListener("click", async () => {
 
 playButton.addEventListener("click", async () => {
     const {downloadURL} = await chrome.storage.session.get("downloadURL");
-
     const player = new Audio(downloadURL);
-    player.play();
+
+    if (playButton.textContent === "Play") {
+        chrome.runtime.sendMessage({
+            recipient: popupMessageRecipient,
+            command: "play"
+        });
+
+        player.play();
+    } else if (playButton.textContent === "Pause") {
+        chrome.runtime.sendMessage({
+            recipient: popupMessageRecipient,
+            command: "pause"
+        });
+
+        player.pause();
+    }
+
 });

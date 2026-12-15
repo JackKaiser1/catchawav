@@ -2,9 +2,12 @@ export const redBadge: browser.extensionTypes.ColorArray = [255, 0, 0, 255];
 export const greyBadge: browser.extensionTypes.ColorArray = [100, 100, 100, 255];
 export const recordButtonText = "Record";
 export const stopButtonText = "Stop"
+export const playButtonText = "Play";
+export const pauseButtonText = "Pause"
+
 export type RecordMessage = {
     recipient: "background" | "offscreen",
-    command: "start_recording" | "stop_recording" | "download",
+    command: "start_recording" | "stop_recording" | "download" | "play" | "pause",
     data?: string
 }
 export const startRecordingCMD = "start_recording";

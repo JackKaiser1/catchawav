@@ -18,6 +18,7 @@ chrome.runtime.onExtensionLoaded.addListener(() => {
     });
 
     chrome.storage.session.set({isRecording: false});
+    chrome.storage.session.set({isPlaying: false});
 }); 
 
 chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
@@ -57,6 +58,12 @@ chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
     } else if (message.command === downloadCMD) {
         await chrome.storage.session.set({downloadURL: message.data});
         console.log(await chrome.storage.session.get("downloadURL"));
+    } 
+    
+    if (message.command === "play") {
+        await chrome.storage.session.set({isPlaying: true});
+    } else if (message.command === "pause") {
+        await chrome.storage.session.set({isPlaying: false});
     }
 
     return undefined;
