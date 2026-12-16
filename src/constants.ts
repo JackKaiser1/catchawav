@@ -7,7 +7,7 @@ export const pauseButtonText = "Pause"
 
 export type RecordMessage = {
     recipient: "background" | "offscreen",
-    command: "start_recording" | "stop_recording" | "download" | "play" | "pause",
+    command: "start_recording" | "stop_recording" | "download",
     data?: string
 }
 export const startRecordingCMD = "start_recording";

@@ -59,12 +59,6 @@ chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
         await chrome.storage.session.set({downloadURL: message.data});
         console.log(await chrome.storage.session.get("downloadURL"));
     } 
-    
-    if (message.command === "play") {
-        await chrome.storage.session.set({isPlaying: true});
-    } else if (message.command === "pause") {
-        await chrome.storage.session.set({isPlaying: false});
-    }
 
     return undefined;
 });

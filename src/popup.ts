@@ -14,6 +14,18 @@ const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 
+
+const player = new Audio();
+player.id = "#player";
+
+// const {player} = await chrome.storage.session.get("player");
+
+// if (!player) {
+//     const player = new Audio();
+//     player.id = "#player";
+//     chrome.storage.session.set({player: player});
+// }
+
 type Results = {
     trueResult: string,
     falseResult: string
@@ -107,22 +119,31 @@ downloadButton.addEventListener("click", async () => {
 
 playButton.addEventListener("click", async () => {
     const {downloadURL} = await chrome.storage.session.get("downloadURL");
-    const player = new Audio(downloadURL);
+    // const {player} =  await chrome.storage.session.get("player");
+
+    // if (!(player instanceof HTMLAudioElement)) {
+    //     throw new Error("player is not an audio element");
+    // }
+    
+    player.src = downloadURL;
 
     if (playButton.textContent === "Play") {
         chrome.runtime.sendMessage({
-            recipient: popupMessageRecipient,
+            recipient: "offscreen",
             command: "play"
         });
 
-        player.play();
+        await chrome.storage.session.set({isPlaying: true});
+        player.play()
+
     } else if (playButton.textContent === "Pause") {
         chrome.runtime.sendMessage({
-            recipient: popupMessageRecipient,
+            recipient: "offscreen",
             command: "pause"
         });
 
-        player.pause();
+        await chrome.storage.session.set({isPlaying: false});
+
     }
 
 });
