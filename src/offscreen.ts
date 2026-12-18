@@ -9,7 +9,10 @@ import {
     convertWebmToWav
 } from "./audio-converter.js";
 
-// const player = document.querySelector<HTMLAudioElement>("#player")!;
+let player = document.querySelector<HTMLAudioElement>("#player");
+if (!player) {
+    player = new Audio();
+}
 // console.log(player.src);
 
 interface ChromeMediaTrackConstraints extends MediaTrackConstraints {
@@ -29,12 +32,13 @@ chrome.runtime.onMessage.addListener(async (message) => {
         case stopRecordingCMD:
             stopRecording();
             break;
-        // case "play":
-        //     player.play();
-        //     break;
-        // case "pause": 
-        //     player.pause();
-        //     break;
+        case "play":
+            player.src = message.data;
+            player.play();
+            break;
+        case "pause": 
+            player.pause();
+            break;
     }
 
     return undefined;

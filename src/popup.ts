@@ -14,9 +14,11 @@ const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 
+// let player = document.querySelector<HTMLAudioElement>("#player");
 
-const player = new Audio();
-player.id = "#player";
+
+// const player = new Audio();
+// player.id = "#player";
 
 // const {player} = await chrome.storage.session.get("player");
 
@@ -58,7 +60,7 @@ function renderButton(button: HTMLButtonElement, state: boolean, results: Result
         : results.falseResult;
 }
 
-chrome.storage.onChanged.addListener((changes, areaName) => {
+chrome.storage.onChanged.addListener(async (changes, areaName) => {
     if (areaName === "session" && changes.isRecording) {
         const state = changes.isRecording.newValue;
         renderButton(recordButton, state, recordButtonResult);
@@ -68,6 +70,11 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
         const state = changes.isPlaying.newValue;
         renderButton(playButton, state, playButtonResult);
     }
+
+    // if (areaName === "session" && changes.downloadURL && player) {
+    //     const {url} = await chrome.storage.session.get("downloadURL");
+    //     player.src = url;
+    // }
 });
 
 async function initializePopup() {
@@ -125,16 +132,19 @@ playButton.addEventListener("click", async () => {
     //     throw new Error("player is not an audio element");
     // }
     
-    player.src = downloadURL;
+    // player.src = downloadURL;
+
+    // if (!player) return;
 
     if (playButton.textContent === "Play") {
         chrome.runtime.sendMessage({
             recipient: "offscreen",
-            command: "play"
+            command: "play",
+            data: downloadURL
         });
 
         await chrome.storage.session.set({isPlaying: true});
-        player.play()
+        // player.play()
 
     } else if (playButton.textContent === "Pause") {
         chrome.runtime.sendMessage({
