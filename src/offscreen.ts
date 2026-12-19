@@ -13,7 +13,6 @@ let player = document.querySelector<HTMLAudioElement>("#player");
 if (!player) {
     player = new Audio();
 }
-// console.log(player.src);
 
 interface ChromeMediaTrackConstraints extends MediaTrackConstraints {
     mandatory: {

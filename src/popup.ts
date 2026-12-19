@@ -14,20 +14,6 @@ const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 
-// let player = document.querySelector<HTMLAudioElement>("#player");
-
-
-// const player = new Audio();
-// player.id = "#player";
-
-// const {player} = await chrome.storage.session.get("player");
-
-// if (!player) {
-//     const player = new Audio();
-//     player.id = "#player";
-//     chrome.storage.session.set({player: player});
-// }
-
 type Results = {
     trueResult: string,
     falseResult: string
@@ -70,11 +56,6 @@ chrome.storage.onChanged.addListener(async (changes, areaName) => {
         const state = changes.isPlaying.newValue;
         renderButton(playButton, state, playButtonResult);
     }
-
-    // if (areaName === "session" && changes.downloadURL && player) {
-    //     const {url} = await chrome.storage.session.get("downloadURL");
-    //     player.src = url;
-    // }
 });
 
 async function initializePopup() {
@@ -90,7 +71,6 @@ await initializePopup();
 
 
 recordButton.addEventListener("click", async () => {
-
     if (recordButton.textContent === recordButtonText) {
         chrome.runtime.sendMessage({
             recipient: popupMessageRecipient,
@@ -126,15 +106,6 @@ downloadButton.addEventListener("click", async () => {
 
 playButton.addEventListener("click", async () => {
     const {downloadURL} = await chrome.storage.session.get("downloadURL");
-    // const {player} =  await chrome.storage.session.get("player");
-
-    // if (!(player instanceof HTMLAudioElement)) {
-    //     throw new Error("player is not an audio element");
-    // }
-    
-    // player.src = downloadURL;
-
-    // if (!player) return;
 
     if (playButton.textContent === "Play") {
         chrome.runtime.sendMessage({
@@ -144,8 +115,6 @@ playButton.addEventListener("click", async () => {
         });
 
         await chrome.storage.session.set({isPlaying: true});
-        // player.play()
-
     } else if (playButton.textContent === "Pause") {
         chrome.runtime.sendMessage({
             recipient: "offscreen",
@@ -153,7 +122,5 @@ playButton.addEventListener("click", async () => {
         });
 
         await chrome.storage.session.set({isPlaying: false});
-
     }
-
 });
