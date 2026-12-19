@@ -7,27 +7,15 @@ import {
     stopRecordingCMD,
     popupMessageRecipient,
     playButtonText,
-    pauseButtonText
+    pauseButtonText,
+    type Results,
+    playButtonResult,
+    recordButtonResult
 } from "./constants.js";
 
 const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
-
-type Results = {
-    trueResult: string,
-    falseResult: string
-}
-
-const recordButtonResult = {
-    trueResult: stopButtonText,
-    falseResult: recordButtonText
-}
-
-const playButtonResult = {
-    trueResult: pauseButtonText,
-    falseResult: playButtonText
-}
 
 async function changeBadgeColor() {
     const currentColor = await chrome.action.getBadgeBackgroundColor({});
@@ -64,10 +52,7 @@ async function initializePopup() {
 
     renderButton(recordButton, isRecording, recordButtonResult);
     renderButton(playButton, isPlaying, playButtonResult);
-}
-
-await initializePopup();
-
+};
 
 
 recordButton.addEventListener("click", async () => {

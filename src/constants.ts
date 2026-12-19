@@ -10,9 +10,25 @@ export type RecordMessage = {
     command: "start_recording" | "stop_recording" | "download",
     data?: string
 }
+
+export type Results = {
+    trueResult: string,
+    falseResult: string
+}
+
 export const startRecordingCMD = "start_recording";
 export const stopRecordingCMD = "stop_recording";
 export const downloadCMD = "download";
 export const popupMessageRecipient = "background";
 export const backgroundMessageRecipient = "offscreen";
 export const offscreenMessageRecipient = "background";
+
+export const recordButtonResult = {
+    trueResult: stopButtonText,
+    falseResult: recordButtonText
+}
+
+export const playButtonResult = {
+    trueResult: pauseButtonText,
+    falseResult: playButtonText
+}
