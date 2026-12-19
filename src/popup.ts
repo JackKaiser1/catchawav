@@ -17,27 +17,25 @@ const recordButton = document.querySelector<HTMLButtonElement>("#record")!;
 const downloadButton = document.querySelector<HTMLButtonElement>("#download")!;
 const playButton = document.querySelector<HTMLButtonElement>("#play")!;
 
-async function changeBadgeColor() {
-    const currentColor = await chrome.action.getBadgeBackgroundColor({});
-    const isGrey = currentColor.every((current, i) => current === greyBadge[i]);
-
-    let nextColor = isGrey ? redBadge : greyBadge;
+async function changeBadgeColor(isRecording: boolean) {
+    let nextColor = isRecording ? redBadge : greyBadge;
 
     chrome.action.setBadgeBackgroundColor({
         color: nextColor
     });
-}
+};
 
 function renderButton(button: HTMLButtonElement, state: boolean, results: Results) {
     button.textContent = state 
         ? results.trueResult 
         : results.falseResult;
-}
+};
 
 chrome.storage.onChanged.addListener(async (changes, areaName) => {
     if (areaName === "session" && changes.isRecording) {
         const state = changes.isRecording.newValue;
         renderButton(recordButton, state, recordButtonResult);
+        changeBadgeColor(state);
     }
 
     if (areaName === "session" && changes.isPlaying) {
@@ -69,7 +67,7 @@ recordButton.addEventListener("click", async () => {
         console.log("pop stop");
     }
     
-    changeBadgeColor();    
+    // changeBadgeColor();    
 });
 
 await initializePopup();
