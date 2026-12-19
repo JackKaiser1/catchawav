@@ -32,3 +32,10 @@ export const playButtonResult = {
     trueResult: pauseButtonText,
     falseResult: playButtonText
 }
+
+export interface ChromeMediaTrackConstraints extends MediaTrackConstraints {
+    mandatory: {
+        chromeMediaSource: "tab";
+        chromeMediaSourceId: string;
+    };
+}

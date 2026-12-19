@@ -3,7 +3,8 @@ import {
     startRecordingCMD,
     stopRecordingCMD,
     offscreenMessageRecipient,
-    downloadCMD
+    downloadCMD,
+    type ChromeMediaTrackConstraints
 } from "./constants.js";
 import {
     convertWebmToWav
@@ -12,13 +13,6 @@ import {
 let player = document.querySelector<HTMLAudioElement>("#player");
 if (!player) {
     player = new Audio();
-}
-
-interface ChromeMediaTrackConstraints extends MediaTrackConstraints {
-    mandatory: {
-        chromeMediaSource: "tab";
-        chromeMediaSourceId: string;
-    };
 }
 
 chrome.runtime.onMessage.addListener(async (message) => {
