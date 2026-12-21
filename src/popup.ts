@@ -29,6 +29,14 @@ function renderButton(button: HTMLButtonElement, state: boolean, results: Result
     button.textContent = state 
         ? results.trueResult 
         : results.falseResult;
+
+    if (button.textContent === recordButtonText) {
+        recordButton.style.color = "rgb(109, 109, 109)";
+        recordButton.style.borderColor = "rgb(109, 109, 109)";
+    } else if (button.textContent === stopButtonText) {
+        recordButton.style.color = "rgb(167, 57, 57)";
+        recordButton.style.borderColor = "rgb(167, 57, 57)";
+    }
 };
 
 chrome.storage.onChanged.addListener(async (changes, areaName) => {
