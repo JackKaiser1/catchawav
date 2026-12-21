@@ -4,7 +4,8 @@ import {
     stopRecordingCMD,
     offscreenMessageRecipient,
     downloadCMD,
-    type ChromeMediaTrackConstraints
+    type ChromeMediaTrackConstraints,
+    popupMessageRecipient
 } from "./constants.js";
 import {
     convertWebmToWav
@@ -35,6 +36,13 @@ chrome.runtime.onMessage.addListener(async (message) => {
     }
 
     return undefined;
+});
+
+player.addEventListener("ended", () => {
+    chrome.runtime.sendMessage({
+        recipient: offscreenMessageRecipient,
+        command: "stop_playing"
+    });
 });
 
 let recorder: MediaRecorder;
