@@ -43,10 +43,16 @@ button:hover {
     justify-content: center;
 }
 
-#record:hover {
+button.recording {
     border-color: rgb(167, 57, 57);
+    color: rgb(167, 57, 57);
     border-width: 0.5px;
 }
+
+/* #record:hover {
+    border-color: rgb(167, 57, 57);
+    border-width: 0.5px;
+} */
 
 #play:hover {
     border-color: rgb(33, 137, 17);
