@@ -3,7 +3,9 @@ import {
     startRecordingCMD,
     stopRecordingCMD,
     offscreenMessageRecipient,
-    downloadCMD
+    downloadCMD,
+    type ChromeMediaTrackConstraints,
+    popupMessageRecipient
 } from "./constants.js";
 import {
     convertWebmToWav
@@ -12,14 +14,6 @@ import {
 let player = document.querySelector<HTMLAudioElement>("#player");
 if (!player) {
     player = new Audio();
-}
-// console.log(player.src);
-
-interface ChromeMediaTrackConstraints extends MediaTrackConstraints {
-    mandatory: {
-        chromeMediaSource: "tab";
-        chromeMediaSourceId: string;
-    };
 }
 
 chrome.runtime.onMessage.addListener(async (message) => {
@@ -42,6 +36,13 @@ chrome.runtime.onMessage.addListener(async (message) => {
     }
 
     return undefined;
+});
+
+player.addEventListener("ended", () => {
+    chrome.runtime.sendMessage({
+        recipient: offscreenMessageRecipient,
+        command: "stop_playing"
+    });
 });
 
 let recorder: MediaRecorder;

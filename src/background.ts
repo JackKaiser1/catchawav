@@ -58,7 +58,9 @@ chrome.runtime.onMessage.addListener(async (message: RecordMessage) => {
     } else if (message.command === downloadCMD) {
         await chrome.storage.session.set({downloadURL: message.data});
         console.log(await chrome.storage.session.get("downloadURL"));
-    } 
+    } else if (message.command === "stop_playing") {
+        await chrome.storage.session.set({isPlaying: false});
+    }
 
     return undefined;
 });
