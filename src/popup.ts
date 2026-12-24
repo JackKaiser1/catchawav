@@ -46,6 +46,18 @@ chrome.storage.onChanged.addListener(async (changes, areaName) => {
         const state = changes.isPlaying.newValue;
         renderButton(playButton, state, playButtonResult);
     }
+
+    if (areaName === "session" && changes.downloadURL) {
+        if (typeof changes.downloadURL.newValue === "string") {
+            playButton.classList.toggle("inactive", false);
+            downloadButton.classList.toggle("inactive", false);
+
+            playButton.classList.toggle("play", true);
+        } else {
+            playButton.classList.toggle("inactive", true);
+            downloadButton.classList.toggle("inactive", true);
+        }
+    }
 });
 
 async function initializePopup() {
@@ -54,6 +66,13 @@ async function initializePopup() {
 
     renderButton(recordButton, isRecording, recordButtonResult);
     renderButton(playButton, isPlaying, playButtonResult);
+
+    const {downloadURL} = await chrome.storage.session.get("downloadURL");
+    if (typeof downloadURL !== "string") {
+        playButton.classList.toggle("inactive", true);
+        downloadButton.classList.toggle("inactive", true);
+    }
+    
 };
 
 
@@ -93,6 +112,10 @@ downloadButton.addEventListener("click", async () => {
 
 playButton.addEventListener("click", async () => {
     const {downloadURL} = await chrome.storage.session.get("downloadURL");
+
+    if (playButton.classList.contains("inactive")) {
+        return;
+    }
 
     if (playButton.textContent === "Play") {
         chrome.runtime.sendMessage({

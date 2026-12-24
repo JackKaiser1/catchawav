@@ -14,7 +14,7 @@ h1 {
     color: rgb(22, 22, 22);
 }
 
-button {
+button, button.play, button.record {
     width: 100px;
     padding: 5px;
 
@@ -49,12 +49,23 @@ button.recording {
     border-width: 0.5px;
 }
 
-/* #record:hover {
+button.inactive {
+    border-color: rgb(186, 186, 186);
+    background-color: rgb(186, 186, 186);
+    color: rgb(227, 227, 227);
+}
+
+button.inactive:hover {
+    border-color: rgb(186, 186, 186);
+    color: rgb(227, 227, 227);
+}
+
+button.record:hover {
     border-color: rgb(167, 57, 57);
     border-width: 0.5px;
-} */
+}
 
-#play:hover {
+button.play:hover {
     border-color: rgb(33, 137, 17);
     border-width: 1px;
 }
